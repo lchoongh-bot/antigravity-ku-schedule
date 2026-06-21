@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KU Scheduler - 고려대학교 학업 스케줄러</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="고려대학교 학생들을 위한 시간표, 과제, 시험 일정 통합 관리 포털">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- BACKGROUND DECORATIONS -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- APP CONTAINER -->
+  <div id="app">
+
+    <!-- 1. LOGIN SCREEN -->
+    <section id="login-screen" class="screen active">
+      <div class="login-card">
+        <div class="login-header">
+          <!-- Crimson Tiger Logo Representation -->
+          <div class="ku-logo">
+            <svg viewBox="0 0 100 100" class="tiger-svg">
+              <path d="M50,10 C27.9,10 10,27.9 10,50 C10,72.1 27.9,90 50,90 C72.1,90 90,72.1 90,50 C90,27.9 72.1,10 50,10 Z M50,82 C32.3,82 18,67.7 18,50 C18,32.3 32.3,18 50,18 C67.7,18 82,32.3 82,50 C82,67.7 67.7,82 50,82 Z" fill="#A41F35" />
+              <path d="M50,28 C41,28 35,34 33,40 C35,40 37,38 40,38 C42,42 45,45 42,50 C45,49 47,47 48,45 C50,49 52,51 55,47 C57,51 60,49 61,46 C63,49 65,47 67,43 C65,43 63,44 61,43 C60,37 57,30 50,28 Z" fill="#A41F35" />
+              <path d="M33,52 C36,55 42,58 50,58 C58,58 64,55 67,52 C63,55 57,56 50,56 C43,56 37,55 33,52 Z" fill="#A41F35" />
+              <path d="M35,62 C40,67 45,69 50,69 C55,69 60,67 65,62 C59,65 55,65 50,65 C45,65 41,65 35,62 Z" fill="#A41F35" />
+            </svg>
+          </div>
+          <h1>KOREA UNIVERSITY</h1>
+          <p class="subtitle">학업 포털 스케줄러 시스템</p>
+        </div>
+        
+        <form id="login-form">
+          <div class="input-group">
+            <label for="username">학번 또는 포탈 ID</label>
+            <div class="input-wrapper">
+              <i data-lucide="user"></i>
+              <input type="text" id="username" placeholder="ID 또는 학번 입력" required value="202612345">
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="password">비밀번호</label>
+            <div class="input-wrapper">
+              <i data-lucide="lock"></i>
+              <input type="password" id="password" placeholder="비밀번호 입력" required value="••••••••">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            <span>로그인</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </form>
+        
+        <div class="login-footer">
+          <p>고려대학교 학생 인증 데모 계정입니다. 바로 로그인해보세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MAIN DASHBOARD SCREEN (Hidden initially) -->
+    <section id="dashboard-screen" class="screen">
+      <!-- HEADER -->
+      <header class="main-header">
+        <div class="header-logo">
+          <span class="ku-badge">KU</span>
+          <div class="brand-text">
+            <h2>고려대학교 학업 포털</h2>
+            <p>KU Academic Portal & Scheduler</p>
+          </div>
+        </div>
+        <div class="user-profile">
+          <div class="user-info">
+            <span class="user-name" id="display-user-name">김고대</span>
+            <span class="user-dept">컴퓨터학과 (재학생)</span>
+          </div>
+          <button id="logout-btn" class="btn-icon" title="로그아웃">
+            <i data-lucide="log-out"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD MAIN BODY -->
+      <main class="dashboard-content">
+        
+        <!-- REQUIRED TASKS BANNER -->
+        <section id="setup-banner" class="dashboard-card setup-banner">
+          <div class="banner-icon">
+            <i data-lucide="sparkles"></i>
+          </div>
+          <div class="banner-body">
+            <h3>학기 시작 가이드</h3>
+            <p>아직 등록되지 않은 학업 일정이 있습니다. 원활한 학기 관리를 위해 아래 필수 과정을 등록해주세요!</p>
+            <div class="setup-steps-indicator">
+              <span id="indicator-timetable" class="step-badge">1. 시간표</span>
+              <span class="step-arrow">&rarr;</span>
+              <span id="indicator-homework" class="step-badge">2. 과제</span>
+              <span class="step-arrow">&rarr;</span>
+              <span id="indicator-exam" class="step-badge">3. 시험 일정</span>
+            </div>
+          </div>
+          <!-- DYNAMIC ACTION BUTTONS -->
+          <div class="banner-actions" id="banner-actions">
+            <!-- Timetable Button -->
+            <button id="btn-trigger-timetable" class="btn btn-primary banner-btn animate-pulse">
+              <i data-lucide="calendar-plus"></i>
+              <span>1. 시간표 등록</span>
+            </button>
+            <!-- Homework Button -->
+            <button id="btn-trigger-homework" class="btn btn-primary banner-btn animate-pulse">
+              <i data-lucide="file-plus"></i>
+              <span>2. 과제 등록</span>
+            </button>
+            <!-- Exam Button -->
+            <button id="btn-trigger-exam" class="btn btn-primary banner-btn animate-pulse">
+              <i data-lucide="award"></i>
+              <span>3. 시험 일정 등록</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- DASHBOARD SHORTCUTS & SUMMARY -->
+        <div class="dashboard-grid">
+          <!-- Welcome Card -->
+          <div class="dashboard-card welcome-card">
+            <div class="card-glow"></div>
+            <div class="welcome-content">
+              <h3>안녕하세요, <span class="highlight text-crimson-light">김고대</span> 학우님! 🐯</h3>
+              <p>민족고대의 힘으로 이번 학기도 힘차게 달려봅시다. 등록하신 일정과 과제를 한눈에 확인하고 체계적으로 준비하세요.</p>
+              
+              <!-- Quick Stats -->
+              <div class="stats-row">
+                <div class="stat-box">
+                  <span class="stat-val" id="stat-class-count">0</span>
+                  <span class="stat-lbl">등록 과목 수</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-val" id="stat-homework-count">0</span>
+                  <span class="stat-lbl">진행 중 과제</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-val" id="stat-exam-count">0</span>
+                  <span class="stat-lbl">예정된 시험</span>
+                </div>
+              </div>
+
+              <!-- VIEW CALENDAR BUTTON -->
+              <button id="btn-open-calendar" class="btn btn-crimson btn-lg btn-block mt-4">
+                <i data-lucide="calendar"></i>
+                <span>시간표 및 캘린더 확인하기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Todo List -->
+          <div class="dashboard-card todo-card">
+            <div class="card-header">
+              <h3><i data-lucide="check-square" class="text-crimson"></i> 다가오는 일정 요약</h3>
+            </div>
+            <div class="card-body">
+              <div id="quick-agenda-list" class="agenda-list">
+                <div class="empty-state">
+                  <i data-lucide="calendar-check"></i>
+                  <p>등록된 일정이 없습니다. 시간표와 과제, 시험 일정을 등록해 보세요!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </section>
+
+    <!-- 3. CALENDAR & TIMETABLE VIEW SCREEN (Hidden initially) -->
+    <section id="calendar-screen" class="screen">
+      <!-- HEADER -->
+      <header class="main-header">
+        <button id="btn-back-to-dashboard" class="btn btn-secondary">
+          <i data-lucide="arrow-left"></i>
+          <span>대시보드로 돌아가기</span>
+        </button>
+        <div class="view-title">
+          <h2>학업 캘린더 & 시간표</h2>
+        </div>
+        <div class="view-toggles">
+          <button id="toggle-view-timetable" class="btn toggle-btn active">주간 시간표</button>
+          <button id="toggle-view-calendar" class="btn toggle-btn">월간 캘린더</button>
+        </div>
+      </header>
+
+      <main class="calendar-content">
+        <!-- 3A. TIMETABLE VIEW -->
+        <div id="timetable-view" class="view-section active">
+          <div class="timetable-card">
+            <div class="card-header-actions">
+              <h3 id="timetable-semester-title">2026학년도 1학기 시간표</h3>
+              <div class="action-buttons">
+                <button id="btn-add-class-quick" class="btn btn-secondary btn-sm">
+                  <i data-lucide="plus"></i> 과목 추가
+                </button>
+                <button id="btn-reset-timetable" class="btn btn-danger btn-sm">
+                  <i data-lucide="refresh-cw"></i> 시간표 초기화
+                </button>
+              </div>
+            </div>
+            
+            <div class="timetable-scroll-wrapper">
+              <table class="timetable-table">
+                <thead>
+                  <tr>
+                    <th>교시</th>
+                    <th>월요일</th>
+                    <th>화요일</th>
+                    <th>수요일</th>
+                    <th>목요일</th>
+                    <th>금요일</th>
+                  </tr>
+                </thead>
+                <tbody id="timetable-grid-body">
+                  <!-- Time Slots (9:00 AM to 6:00 PM) will be dynamically rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B. MONTHLY CALENDAR VIEW -->
+        <div id="calendar-view" class="view-section">
+          <div class="calendar-layout">
+            <div class="calendar-card">
+              <!-- Calendar Header -->
+              <div class="calendar-header-nav">
+                <button id="btn-prev-month" class="btn-icon"><i data-lucide="chevron-left"></i></button>
+                <h3 id="calendar-month-year">2026년 6월</h3>
+                <button id="btn-next-month" class="btn-icon"><i data-lucide="chevron-right"></i></button>
+              </div>
+              
+              <!-- Calendar Grid -->
+              <div class="calendar-grid">
+                <div class="calendar-day-header">일</div>
+                <div class="calendar-day-header">월</div>
+                <div class="calendar-day-header">화</div>
+                <div class="calendar-day-header">수</div>
+                <div class="calendar-day-header">목</div>
+                <div class="calendar-day-header">금</div>
+                <div class="calendar-day-header">토</div>
+                <div id="calendar-days-body" class="calendar-days-container">
+                  <!-- Days will be dynamically rendered -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Calendar Sidebar -->
+            <div class="calendar-sidebar">
+              <div class="sidebar-card">
+                <h3><i data-lucide="list-todo"></i> 과제 & 시험 목록</h3>
+                <div class="sidebar-actions">
+                  <button id="btn-sidebar-add-homework" class="btn btn-secondary btn-sm">
+                    <i data-lucide="plus"></i> 과제 추가
+                  </button>
+                  <button id="btn-sidebar-add-exam" class="btn btn-secondary btn-sm">
+                    <i data-lucide="plus"></i> 시험 추가
+                  </button>
+                </div>
+                <div id="sidebar-events-list" class="sidebar-events-list">
+                  <!-- Javascript will populate this -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+
+    <!-- ============================================== -->
+    <!--                   MODALS                       -->
+    <!-- ============================================== -->
+
+    <!-- A. TIMETABLE WIZARD MODAL -->
+    <div id="modal-wizard-timetable" class="modal-overlay">
+      <div class="modal-container wizard-container">
+        <button class="modal-close" onclick="closeModal('modal-wizard-timetable')"><i data-lucide="x"></i></button>
+        
+        <div class="wizard-header">
+          <div class="wizard-title">
+            <span class="step-num">Step <span id="time-step-indicator">1</span>/5</span>
+            <h2>시간표 생성 마법사</h2>
+          </div>
+          <div class="progress-bar">
+            <div id="time-progress" class="progress-fill" style="width: 20%;"></div>
+          </div>
+        </div>
+
+        <div class="wizard-body">
+          
+          <!-- STEP 1: 학기 선택 -->
+          <div class="wizard-step step-active" id="time-step-1">
+            <div class="step-info">
+              <i data-lucide="calendar"></i>
+              <h3>학기 선택</h3>
+              <p>시간표를 생성할 대상 학기를 선택해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="timetable-semester">대상 학기</label>
+              <select id="timetable-semester" class="form-control">
+                <option value="2026학년도 1학기">2026학년도 1학기</option>
+                <option value="2026학년도 여름학기">2026학년도 여름학기</option>
+                <option value="2026학년도 2학기">2026학년도 2학기</option>
+                <option value="2026학년도 겨울학기">2026학년도 겨울학기</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- STEP 2: 빈 시간표 생성 -->
+          <div class="wizard-step" id="time-step-2">
+            <div class="step-info">
+              <i data-lucide="file-spreadsheet"></i>
+              <h3>빈 시간표 생성</h3>
+              <p>시간표의 기본 설정을 진행합니다. 새로운 시간표의 명칭을 입력해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="timetable-name">시간표 이름</label>
+              <input type="text" id="timetable-name" class="form-control" placeholder="예: 2026-1 전공집중 시간표" value="2026학년도 1학기 기본 시간표">
+            </div>
+          </div>
+
+          <!-- STEP 3: 과목명/교수명/강의실 입력 -->
+          <div class="wizard-step" id="time-step-3">
+            <div class="step-info">
+              <i data-lucide="book-open"></i>
+              <h3>과목 정보 입력</h3>
+              <p>시간표에 들어갈 과목들을 입력합니다. (입력 후 '과목 추가'를 눌러 여러 개 추가 가능)</p>
+            </div>
+            
+            <div class="class-input-card">
+              <div class="grid-2-cols">
+                <div class="input-form-group">
+                  <label for="class-name">과목명 <span class="required">*</span></label>
+                  <input type="text" id="class-name" class="form-control" placeholder="예: 알고리즘">
+                </div>
+                <div class="input-form-group">
+                  <label for="class-professor">교수명</label>
+                  <input type="text" id="class-professor" class="form-control" placeholder="예: 김고려 교수님">
+                </div>
+              </div>
+              <div class="input-form-group">
+                <label for="class-room">강의실</label>
+                <input type="text" id="class-room" class="form-control" placeholder="예: 우정정보관 604호">
+              </div>
+
+              <div class="class-time-selectors">
+                <label>강의 시간 설정 <span class="required">*</span></label>
+                <div class="grid-3-cols mt-2">
+                  <select id="class-day" class="form-control">
+                    <option value="월">월요일</option>
+                    <option value="화">화요일</option>
+                    <option value="수">수요일</option>
+                    <option value="목">목요일</option>
+                    <option value="금">금요일</option>
+                  </select>
+                  <select id="class-start-time" class="form-control">
+                    <option value="1">1교시 (09:00)</option>
+                    <option value="2">2교시 (10:30)</option>
+                    <option value="3">3교시 (12:00)</option>
+                    <option value="4">4교시 (13:30)</option>
+                    <option value="5">5교시 (15:00)</option>
+                    <option value="6">6교시 (16:30)</option>
+                    <option value="7">7교시 (18:00)</option>
+                  </select>
+                  <select id="class-duration" class="form-control">
+                    <option value="1">1교시 분량 (75분)</option>
+                    <option value="2">2교시 분량 (150분)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="added-classes-preview mt-4">
+              <h4>현재 작성 중인 시간표 과목 목록 (<span id="temp-class-count">0</span>개)</h4>
+              <div id="temp-classes-list" class="temp-classes-list">
+                <p class="empty-text">등록된 과목이 없습니다. 아래 정보를 입력해 과목을 추가하세요.</p>
+              </div>
+              <button type="button" id="btn-add-class-temp" class="btn btn-secondary btn-sm mt-2">
+                <i data-lucide="plus-circle"></i> 과목 추가하기
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: 색상 지정 -->
+          <div class="wizard-step" id="time-step-4">
+            <div class="step-info">
+              <i data-lucide="palette"></i>
+              <h3>과목 색상 지정</h3>
+              <p>시간표 그리드에 시각화될 각 과목의 테마 색상을 지정해 주세요.</p>
+            </div>
+            <div id="color-assignment-list" class="color-assignment-list">
+              <!-- Dynamically rendered list of added classes with color palettes -->
+              <p class="empty-text">과목이 아직 추가되지 않았습니다. 이전 단계로 돌아가 과목을 추가해 주세요.</p>
+            </div>
+          </div>
+
+          <!-- STEP 5: 저장 -->
+          <div class="wizard-step" id="time-step-5">
+            <div class="step-info text-center">
+              <div class="success-icon-wrap">
+                <i data-lucide="check-circle-2" class="text-success"></i>
+              </div>
+              <h3>시간표 설정 완료!</h3>
+              <p>입력하신 정보를 바탕으로 시간표를 저장할 준비가 되었습니다.</p>
+            </div>
+            <div class="summary-card">
+              <h4>시간표 요약</h4>
+              <div class="summary-details">
+                <p><strong>시간표 이름:</strong> <span id="summary-timetable-name">2026 1학기 시간표</span></p>
+                <p><strong>학기:</strong> <span id="summary-timetable-semester">2026학년도 1학기</span></p>
+                <p><strong>총 과목 수:</strong> <span id="summary-timetable-classes">0</span>개 과목</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="wizard-nav">
+          <button id="btn-time-prev" class="btn btn-secondary" disabled>이전</button>
+          <button id="btn-time-next" class="btn btn-primary">다음</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- B. HOMEWORK WIZARD MODAL -->
+    <div id="modal-wizard-homework" class="modal-overlay">
+      <div class="modal-container wizard-container">
+        <button class="modal-close" onclick="closeModal('modal-wizard-homework')"><i data-lucide="x"></i></button>
+        
+        <div class="wizard-header">
+          <div class="wizard-title">
+            <span class="step-num">Step <span id="hw-step-indicator">1</span>/7</span>
+            <h2>과제 등록 마법사</h2>
+          </div>
+          <div class="progress-bar">
+            <div id="hw-progress" class="progress-fill" style="width: 14%;"></div>
+          </div>
+        </div>
+
+        <div class="wizard-body">
+          
+          <!-- STEP 1: 과목 선택 -->
+          <div class="wizard-step step-active" id="hw-step-1">
+            <div class="step-info">
+              <i data-lucide="tag"></i>
+              <h3>과목 선택</h3>
+              <p>과제가 부여된 과목을 선택해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="hw-class-select">연관 과목 <span class="required">*</span></label>
+              <select id="hw-class-select" class="form-control">
+                <option value="">-- 과목을 먼저 등록해야 합니다 --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- STEP 2: 과제명 입력 -->
+          <div class="wizard-step" id="hw-step-2">
+            <div class="step-info">
+              <i data-lucide="edit-3"></i>
+              <h3>과제명 입력</h3>
+              <p>과제의 제목을 알기 쉽게 입력해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="hw-title">과제명 <span class="required">*</span></label>
+              <input type="text" id="hw-title" class="form-control" placeholder="예: 알고리즘 과제 1 (DP 풀이)">
+            </div>
+          </div>
+
+          <!-- STEP 3: 설명 입력 -->
+          <div class="wizard-step" id="hw-step-3">
+            <div class="step-info">
+              <i data-lucide="align-left"></i>
+              <h3>설명 입력</h3>
+              <p>과제 상세 설명이나 힌트, 제출 방법을 메모하세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="hw-desc">과제 설명</label>
+              <textarea id="hw-desc" class="form-control" rows="4" placeholder="예: 백준 1000번부터 1005번까지 풀어서 소스코드와 결과 화면을 PDF로 제출"></textarea>
+            </div>
+          </div>
+
+          <!-- STEP 4: 마감일 입력 -->
+          <div class="wizard-step" id="hw-step-4">
+            <div class="step-info">
+              <i data-lucide="clock"></i>
+              <h3>마감일 입력</h3>
+              <p>과제 마감 기한을 정확히 선택해 주세요.</p>
+            </div>
+            <div class="grid-2-cols">
+              <div class="input-form-group">
+                <label for="hw-due-date">마감 날짜 <span class="required">*</span></label>
+                <input type="date" id="hw-due-date" class="form-control">
+              </div>
+              <div class="input-form-group">
+                <label for="hw-due-time">마감 시간 <span class="required">*</span></label>
+                <input type="time" id="hw-due-time" class="form-control" value="23:59">
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5: 중요도 설정 -->
+          <div class="wizard-step" id="hw-step-5">
+            <div class="step-info">
+              <i data-lucide="alert-circle"></i>
+              <h3>중요도 설정</h3>
+              <p>이 과제의 중요도/우선순위를 지정합니다.</p>
+            </div>
+            <div class="importance-selector">
+              <label class="importance-option">
+                <input type="radio" name="hw-priority" value="low" checked>
+                <div class="option-box priority-low">
+                  <i data-lucide="flag" class="flag-icon"></i>
+                  <span>낮음 (보통 과제)</span>
+                </div>
+              </label>
+              <label class="importance-option">
+                <input type="radio" name="hw-priority" value="medium">
+                <div class="option-box priority-medium">
+                  <i data-lucide="flag" class="flag-icon"></i>
+                  <span>중간 (팀 프로젝트/퀴즈 수준)</span>
+                </div>
+              </label>
+              <label class="importance-option">
+                <input type="radio" name="hw-priority" value="high">
+                <div class="option-box priority-high">
+                  <i data-lucide="flag" class="flag-icon"></i>
+                  <span>높음 (성적 반영 비율이 큰 과제)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 6: 첨부파일 업로드 -->
+          <div class="wizard-step" id="hw-step-6">
+            <div class="step-info">
+              <i data-lucide="paperclip"></i>
+              <h3>첨부파일 업로드</h3>
+              <p>과제 설명서나 템플릿, 참고 자료 등 첨부파일을 등록하세요.</p>
+            </div>
+            <div class="file-upload-zone" id="file-drop-zone">
+              <input type="file" id="hw-file-input" style="display: none;">
+              <i data-lucide="upload-cloud" class="upload-icon"></i>
+              <p class="upload-text">파일을 마우스로 끌어오거나 클릭하여 업로드</p>
+              <p class="upload-sub">PDF, ZIP, DOCX, HWP 등 (최대 20MB)</p>
+              <div id="file-preview-area" class="file-preview-area" style="display:none;">
+                <span class="file-icon"><i data-lucide="file-text"></i></span>
+                <span class="file-name" id="uploaded-file-name">파일명.pdf</span>
+                <button type="button" id="btn-remove-file" class="btn-icon"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 7: 저장 -->
+          <div class="wizard-step" id="hw-step-7">
+            <div class="step-info text-center">
+              <div class="success-icon-wrap">
+                <i data-lucide="check-circle-2" class="text-success"></i>
+              </div>
+              <h3>과제 등록 완료!</h3>
+              <p>입력하신 정보를 저장할 준비가 완료되었습니다.</p>
+            </div>
+            <div class="summary-card">
+              <h4>과제 요약</h4>
+              <div class="summary-details">
+                <p><strong>과목:</strong> <span id="summary-hw-class">알고리즘</span></p>
+                <p><strong>과제명:</strong> <span id="summary-hw-title">알고리즘 과제 1</span></p>
+                <p><strong>마감기한:</strong> <span id="summary-hw-due">2026-06-25 23:59</span></p>
+                <p><strong>우선순위:</strong> <span id="summary-hw-priority">보통</span></p>
+                <p><strong>첨부파일:</strong> <span id="summary-hw-file">없음</span></p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="wizard-nav">
+          <button id="btn-hw-prev" class="btn btn-secondary" disabled>이전</button>
+          <button id="btn-hw-next" class="btn btn-primary">다음</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- C. EXAM SCHEDULE WIZARD MODAL -->
+    <div id="modal-wizard-exam" class="modal-overlay">
+      <div class="modal-container wizard-container">
+        <button class="modal-close" onclick="closeModal('modal-wizard-exam')"><i data-lucide="x"></i></button>
+        
+        <div class="wizard-header">
+          <div class="wizard-title">
+            <span class="step-num">Step <span id="exam-step-indicator">1</span>/6</span>
+            <h2>시험 일정 등록 마법사</h2>
+          </div>
+          <div class="progress-bar">
+            <div id="exam-progress" class="progress-fill" style="width: 16%;"></div>
+          </div>
+        </div>
+
+        <div class="wizard-body">
+          
+          <!-- STEP 1: 과목 선택 -->
+          <div class="wizard-step step-active" id="exam-step-1">
+            <div class="step-info">
+              <i data-lucide="tag"></i>
+              <h3>과목 선택</h3>
+              <p>시험이 예정된 과목을 선택해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="exam-class-select">연관 과목 <span class="required">*</span></label>
+              <select id="exam-class-select" class="form-control">
+                <option value="">-- 과목을 먼저 등록해야 합니다 --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- STEP 2: 시험명 입력 -->
+          <div class="wizard-step" id="exam-step-2">
+            <div class="step-info">
+              <i data-lucide="file-text"></i>
+              <h3>시험명 입력</h3>
+              <p>시험의 종류나 이름을 명확하게 입력해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="exam-title">시험명 <span class="required">*</span></label>
+              <input type="text" id="exam-title" class="form-control" placeholder="예: 중간고사, 기말고사, 수시퀴즈 3차">
+            </div>
+          </div>
+
+          <!-- STEP 3: 시험 날짜 입력 -->
+          <div class="wizard-step" id="exam-step-3">
+            <div class="step-info">
+              <i data-lucide="calendar"></i>
+              <h3>시험 날짜 입력</h3>
+              <p>시험이 치러질 날짜를 선택해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="exam-date">시험 날짜 <span class="required">*</span></label>
+              <input type="date" id="exam-date" class="form-control">
+            </div>
+          </div>
+
+          <!-- STEP 4: 시험 시간 입력 -->
+          <div class="wizard-step" id="exam-step-4">
+            <div class="step-info">
+              <i data-lucide="clock"></i>
+              <h3>시험 시간 입력</h3>
+              <p>시험 시작 시간을 입력해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="exam-time">시험 시작 시간 <span class="required">*</span></label>
+              <input type="time" id="exam-time" class="form-control" value="09:00">
+            </div>
+          </div>
+
+          <!-- STEP 5: 시험 장소 입력 -->
+          <div class="wizard-step" id="exam-step-5">
+            <div class="step-info">
+              <i data-lucide="map-pin"></i>
+              <h3>시험 장소 입력</h3>
+              <p>시험을 치를 고사장(강의실) 위치를 입력해주세요.</p>
+            </div>
+            <div class="input-form-group">
+              <label for="exam-location">시험 장소 <span class="required">*</span></label>
+              <input type="text" id="exam-location" class="form-control" placeholder="예: 신공학관 312호">
+            </div>
+          </div>
+
+          <!-- STEP 6: 저장 -->
+          <div class="wizard-step" id="exam-step-6">
+            <div class="step-info text-center">
+              <div class="success-icon-wrap">
+                <i data-lucide="check-circle-2" class="text-success"></i>
+              </div>
+              <h3>시험 일정 등록 완료!</h3>
+              <p>입력하신 시험 스케줄을 저장할 준비가 되었습니다.</p>
+            </div>
+            <div class="summary-card">
+              <h4>시험 일정 요약</h4>
+              <div class="summary-details">
+                <p><strong>과목:</strong> <span id="summary-exam-class">데이터 구조</span></p>
+                <p><strong>시험명:</strong> <span id="summary-exam-title">중간고사</span></p>
+                <p><strong>시험 일시:</strong> <span id="summary-exam-datetime">2026-06-20 09:00</span></p>
+                <p><strong>시험 장소:</strong> <span id="summary-exam-location">신공학관 312호</span></p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="wizard-nav">
+          <button id="btn-exam-prev" class="btn btn-secondary" disabled>이전</button>
+          <button id="btn-exam-next" class="btn btn-primary">다음</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- D. DETAIL EVENT POPUP MODAL -->
+    <div id="modal-event-detail" class="modal-overlay">
+      <div class="modal-container detail-modal">
+        <button class="modal-close" onclick="closeModal('modal-event-detail')"><i data-lucide="x"></i></button>
+        <div class="detail-header" id="detail-header-color">
+          <span class="detail-badge" id="detail-type-badge">과제</span>
+          <h2 id="detail-title">이벤트 제목</h2>
+        </div>
+        <div class="detail-body">
+          <div class="detail-info-row">
+            <i data-lucide="book-open"></i>
+            <div>
+              <span class="lbl">과목</span>
+              <span class="val" id="detail-subject">알고리즘</span>
+            </div>
+          </div>
+          <div class="detail-info-row" id="detail-row-time">
+            <i data-lucide="clock"></i>
+            <div>
+              <span class="lbl">일시/마감</span>
+              <span class="val" id="detail-time">2026-06-25 23:59</span>
+            </div>
+          </div>
+          <div class="detail-info-row" id="detail-row-location">
+            <i data-lucide="map-pin"></i>
+            <div>
+              <span class="lbl">장소</span>
+              <span class="val" id="detail-location">우정정보관 604호</span>
+            </div>
+          </div>
+          <div class="detail-info-row" id="detail-row-priority">
+            <i data-lucide="alert-circle"></i>
+            <div>
+              <span class="lbl">중요도</span>
+              <span class="val" id="detail-priority">중간</span>
+            </div>
+          </div>
+          <div class="detail-info-row" id="detail-row-file">
+            <i data-lucide="paperclip"></i>
+            <div>
+              <span class="lbl">첨부파일</span>
+              <span class="val" id="detail-file">없음</span>
+            </div>
+          </div>
+          <div class="detail-info-row" id="detail-row-desc">
+            <i data-lucide="align-left"></i>
+            <div>
+              <span class="lbl">상세 설명</span>
+              <span class="val" id="detail-desc">-</span>
+            </div>
+          </div>
+        </div>
+        <div class="detail-footer">
+          <button id="btn-delete-event" class="btn btn-danger">삭제</button>
+          <button id="btn-complete-homework" class="btn btn-success">완료로 표시</button>
+          <button onclick="closeModal('modal-event-detail')" class="btn btn-secondary">닫기</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
